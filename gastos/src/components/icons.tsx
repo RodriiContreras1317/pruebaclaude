@@ -32,6 +32,6 @@ export const ChevronLeftIcon = (p: IconProps) => (
 export const ChevronRightIcon = (p: IconProps) => (
   <Icon {...p}><path d="m9 18 6-6-6-6" /></Icon>
 );
-export const PlusIcon = (p: IconProps) => (
-  <Icon {...p}><path d="M12 5v14M5 12h14" /></Icon>
+export const RepeatIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M17 2l3 3-3 3" /><path d="M4 11V9a4 4 0 0 1 4-4h12" /><path d="M7 22l-3-3 3-3" /><path d="M20 13v2a4 4 0 0 1-4 4H4" /></Icon>
 );

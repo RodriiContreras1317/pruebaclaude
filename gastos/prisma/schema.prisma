@@ -9,15 +9,44 @@ datasource db {
 
 /// Categorías válidas: ver src/lib/categories.ts
 model Expense {
-  id          Int      @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
   /// Fecha del gasto (guardada a las 12:00 UTC del día para evitar corrimientos de zona horaria)
-  date        DateTime
-  description String
+  date         DateTime
+  description  String
   /// Monto en centavos para evitar errores de redondeo
+  amountCents  Int
+  category     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  /// Si el gasto es parte de un gasto recurrente o en cuotas
+  series       Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  seriesId     Int?
+  /// Número de repetición o de cuota, empezando en 1
+  seriesNumber Int?
+
+  @@unique([seriesId, seriesNumber])
+  @@index([date])
+}
+
+/// Gasto que se repite todos los meses (RECURRING) o en cuotas (INSTALLMENTS).
+/// Las repeticiones se guardan como Expense; las de los recurrentes se van
+/// creando a medida que llegan (o se consultan) los meses.
+model Series {
+  id          Int       @id @default(autoincrement())
+  kind        String
+  description String
   amountCents Int
   category    String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([date])
+  /// Día del mes (1 a 31); en meses más cortos se usa el último día
+  day         Int
+  /// Mes de la primera repetición, como año * 12 + (mes - 1)
+  startMonth  Int
+  /// Cantidad de repeticiones planeada (las cuotas); null = sin fin
+  count       Int?
+  /// Si se cortó la serie: última repetición que queda (no se generan más)
+  stoppedAfter Int?
+  /// Cuántas repeticiones ya se crearon
+  generated   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  expenses    Expense[]
 }

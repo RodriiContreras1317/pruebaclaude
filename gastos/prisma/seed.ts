@@ -1,49 +1,56 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../src/lib/db";
+import { currentYearMonth, isoToStoredDate } from "../src/lib/dates";
+import { occurrenceISO, toMonthIndex } from "../src/lib/series";
+import { createSeries, generateAllThrough } from "../src/lib/series-store";
 
-const prisma = new PrismaClient();
-
-/** Gastos de ejemplo para el mes actual y el anterior. */
-const SAMPLE: [day: number, description: string, pesos: number, category: string][] = [
-  [1, "Alquiler", 450000, "VIVIENDA"],
+/** Gastos únicos de ejemplo: [día, descripción, pesos, categoría]. */
+const ONE_OFF: [number, string, number, string][] = [
   [2, "Supermercado", 68250.5, "SUPERMERCADO"],
-  [3, "SUBE", 15000, "TRANSPORTE"],
+  [3, "Carga SUBE", 15000, "TRANSPORTE"],
   [4, "Luz", 32400, "SERVICIOS"],
-  [4, "Internet", 24999, "SERVICIOS"],
   [5, "Cena con amigos", 38000, "COMIDA"],
   [6, "Farmacia", 12750, "SALUD"],
   [8, "Verdulería", 9800, "SUPERMERCADO"],
   [10, "Cine", 14000, "OCIO"],
-  [12, "Zapatillas", 95000, "ROPA"],
 ];
-
-function argentinaToday() {
-  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" })
-    .format(new Date())
-    .split("-")
-    .map(Number);
-  return { y, m, d };
-}
 
 async function main() {
   await prisma.expense.deleteMany();
-  const { y, m, d: today } = argentinaToday();
+  await prisma.series.deleteMany();
 
+  const now = currentYearMonth();
+  const today = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit" }).format(new Date()));
+  const current = toMonthIndex(now.year, now.month);
+  const previous = current - 1;
+
+  // Gastos únicos del mes anterior (completo) y del actual (hasta hoy).
   const data = [];
-  for (const [offset, factor] of [[0, 1], [-1, 0.9]] as const) {
-    for (const [day, description, pesos, category] of SAMPLE) {
-      // En el mes actual solo cargamos los días que ya pasaron.
-      if (offset === 0 && day > today) continue;
+  for (const [monthIndex, factor] of [[previous, 0.9], [current, 1]] as const) {
+    for (const [day, description, pesos, category] of ONE_OFF) {
+      if (monthIndex === current && day > today) continue;
       data.push({
-        date: new Date(Date.UTC(y, m - 1 + offset, day, 12)),
+        date: isoToStoredDate(occurrenceISO(monthIndex, day, 1)),
         description,
         amountCents: Math.round(pesos * factor * 100),
         category,
       });
     }
   }
-
   await prisma.expense.createMany({ data });
-  console.log(`Se cargaron ${data.length} gastos de ejemplo.`);
+
+  // Recurrentes desde el mes anterior.
+  const recurring = { kind: "RECURRING", startMonth: previous, count: null };
+  await createSeries({ ...recurring, description: "Alquiler", amountCents: 45000000, category: "VIVIENDA", day: 1 }, current);
+  await createSeries({ ...recurring, description: "Internet", amountCents: 2499900, category: "SERVICIOS", day: 4 }, current);
+
+  // Zapatillas compradas el mes anterior en 3 cuotas (la primera cae este mes).
+  await createSeries(
+    { kind: "INSTALLMENTS", description: "Zapatillas", amountCents: 3500000, category: "ROPA", day: 12, startMonth: current, count: 3 },
+    current + 2,
+  );
+
+  await generateAllThrough(current);
+  console.log(`Se cargaron ${await prisma.expense.count()} gastos de ejemplo.`);
 }
 
 main()

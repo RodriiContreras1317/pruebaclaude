@@ -9,7 +9,9 @@ Hecho con **Next.js 16**, **TypeScript**, **Tailwind CSS 4** y **Prisma + SQLite
 - Cargar gastos con fecha, descripción, monto y categoría.
 - Ver los gastos de cada mes agrupados por día, con el total diario.
 - Total del mes, comparado con el mes anterior, y desglose por categoría con porcentajes.
-- Editar y eliminar gastos.
+- **Gastos recurrentes**: se cargan solos el mismo día de todos los meses siguientes (alquiler, internet, gimnasio…).
+- **Compras en cuotas**: escribís el valor de cada cuota y la cantidad, y se cargan en los meses siguientes. La primera cuota cae el mes siguiente a la compra.
+- Editar y eliminar gastos. En los recurrentes y las cuotas podés borrar solo el de ese mes, o ese y los siguientes. Al editar, podés aplicar el cambio también a los meses siguientes (por ejemplo, si aumenta el alquiler).
 - Navegar entre meses (`/?mes=2026-11`).
 
 El monto acepta formato argentino: `1500`, `1.500`, `1.500,50` o `1500.50`. Se guarda en centavos para no tener errores de redondeo.
@@ -46,3 +48,13 @@ La base se guarda en `gastos/prisma/dev.db` y está en `.gitignore`. Para arranc
 - `src/lib/money.ts`: parseo y formato de montos.
 - `src/lib/categories.ts`: categorías, nombres y colores.
 - `src/lib/summary.ts`: totales por categoría y agrupado por día.
+- `src/lib/series.ts` y `src/lib/series-store.ts`: gastos recurrentes y en cuotas. Cada repetición se guarda como un gasto común; las de los recurrentes se crean a medida que llega (o se consulta) cada mes.
+
+## Actualizar a una versión nueva
+
+Si ya tenías la app instalada, después de bajar los cambios corré esto para actualizar la base **sin perder tus gastos**:
+
+```bash
+npm install
+npx prisma migrate deploy
+```

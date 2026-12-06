@@ -28,6 +28,7 @@ export default async function EditExpensePage({ params, searchParams }: PageProp
             description: expense.description,
             amount: centsToInput(expense.amountCents),
             category: expense.category,
+            series: expense.series,
           }}
         />
       </Card>

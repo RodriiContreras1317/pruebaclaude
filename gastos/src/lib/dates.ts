@@ -82,3 +82,10 @@ export function parseMonthParam(value: string | undefined) {
 export function monthParam(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
+
+const SHORT_MONTHS = MONTHS.map((m) => m.slice(0, 3));
+
+/** "ene 2027" */
+export function shortMonthTitle(year: number, month: number): string {
+  return `${SHORT_MONTHS[month - 1]} ${year}`;
+}

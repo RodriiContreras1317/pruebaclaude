@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { DeleteExpenseButton } from "@/components/delete-expense-button";
 import { ExpenseForm } from "@/components/expense-form";
-import { ChevronLeftIcon, ChevronRightIcon, PencilIcon } from "@/components/icons";
+import { ChevronLeftIcon, ChevronRightIcon, PencilIcon, RepeatIcon } from "@/components/icons";
 import { Card, buttonStyles } from "@/components/ui";
 import { CATEGORY_COLORS, CATEGORY_LABELS } from "@/lib/categories";
 import { currentYearMonth, dayTitle, monthParam, monthTitle, parseMonthParam, shiftMonth, todayISO } from "@/lib/dates";
 import { getMonthExpenses, getMonthTotal } from "@/lib/expenses";
 import { formatMoney } from "@/lib/money";
+import { seriesLabel } from "@/lib/series";
 import { groupByDay, totalsByCategory } from "@/lib/summary";
 
 export const dynamic = "force-dynamic";
@@ -98,14 +99,22 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                         <span className={`size-2 shrink-0 rounded-full ${CATEGORY_COLORS[e.category]}`} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{e.description}</p>
-                          <p className="text-xs text-slate-500">{CATEGORY_LABELS[e.category]}</p>
+                          <p className="text-xs text-slate-500">
+                            {CATEGORY_LABELS[e.category]}
+                            {e.series && (
+                              <span className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-px font-medium text-slate-600">
+                                {e.series.kind === "RECURRING" && <RepeatIcon className="size-3" />}
+                                {seriesLabel(e.series.kind, e.series.number, e.series.count)}
+                              </span>
+                            )}
+                          </p>
                         </div>
                         <span className="text-sm font-medium tabular-nums">{formatMoney(e.amountCents)}</span>
                         <div className="flex">
                           <Link href={`/gastos/${e.id}/editar${editQuery}`} className={buttonStyles.icon} aria-label={`Editar ${e.description}`} title="Editar">
                             <PencilIcon className="size-4.5" />
                           </Link>
-                          <DeleteExpenseButton id={e.id} description={e.description} />
+                          <DeleteExpenseButton id={e.id} description={e.description} seriesKind={e.series?.kind} />
                         </div>
                       </li>
                     ))}

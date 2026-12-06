@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   pending?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Segunda acción destructiva opcional (se muestra junto a la principal). */
+  extraAction?: { label: string; onClick: () => void };
 }
 
 export function ConfirmDialog({
@@ -21,6 +23,7 @@ export function ConfirmDialog({
   pending = false,
   onConfirm,
   onCancel,
+  extraAction,
 }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -46,14 +49,29 @@ export function ConfirmDialog({
       <div className="p-5">
         <h2 className="text-lg font-semibold">{title}</h2>
         {children && <div className="mt-2 text-sm text-slate-600">{children}</div>}
-        <div className="mt-6 flex justify-end gap-2">
-          <button type="button" className={buttonStyles.secondary} onClick={onCancel} disabled={pending}>
-            Cancelar
-          </button>
-          <button type="button" className={buttonStyles.danger} onClick={onConfirm} disabled={pending}>
-            {pending ? "Eliminando…" : confirmLabel}
-          </button>
-        </div>
+        {extraAction ? (
+          // Con dos acciones, los botones van apilados y a todo el ancho.
+          <div className="mt-6 grid gap-2">
+            <button type="button" className={buttonStyles.danger} onClick={onConfirm} disabled={pending}>
+              {confirmLabel}
+            </button>
+            <button type="button" className={buttonStyles.danger} onClick={extraAction.onClick} disabled={pending}>
+              {extraAction.label}
+            </button>
+            <button type="button" className={buttonStyles.secondary} onClick={onCancel} disabled={pending}>
+              Cancelar
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" className={buttonStyles.secondary} onClick={onCancel} disabled={pending}>
+              Cancelar
+            </button>
+            <button type="button" className={buttonStyles.danger} onClick={onConfirm} disabled={pending}>
+              {pending ? "Eliminando…" : confirmLabel}
+            </button>
+          </div>
+        )}
       </div>
     </dialog>
   );
