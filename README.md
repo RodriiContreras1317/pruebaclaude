@@ -102,3 +102,7 @@ src/
     db.ts                Cliente de Prisma
 tests/                   Tests unitarios (Vitest)
 ```
+
+## Otras apps en este repo
+
+- [`gastos/`](gastos/README.md): anotador de gastos mensuales. Es un proyecto aparte con sus propias dependencias y base de datos.

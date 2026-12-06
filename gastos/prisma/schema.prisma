@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+/// Categorías válidas: ver src/lib/categories.ts
+model Expense {
+  id          Int      @id @default(autoincrement())
+  /// Fecha del gasto (guardada a las 12:00 UTC del día para evitar corrimientos de zona horaria)
+  date        DateTime
+  description String
+  /// Monto en centavos para evitar errores de redondeo
+  amountCents Int
+  category    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([date])
+}

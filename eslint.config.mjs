@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // App de gastos: proyecto aparte con su propia config.
+    "gastos/**",
   ]),
 ]);
 
